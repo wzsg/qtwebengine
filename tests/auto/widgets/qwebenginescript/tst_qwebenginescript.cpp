@@ -78,6 +78,7 @@ private Q_SLOTS:
     void matchQrcUrl();
     void injectionOrder();
     void reloadWithSubframes();
+    void clearScriptsThenCreateFrame();
 };
 
 void tst_QWebEngineScript::domEditing()
@@ -804,6 +805,32 @@ void tst_QWebEngineScript::reloadWithSubframes()
 
     page.triggerAction(QWebEnginePage::Reload);
     QTRY_COMPARE(page.log.size(), 2);
+}
+
+void tst_QWebEngineScript::clearScriptsThenCreateFrame()
+{
+    // QTBUG-153341: clearing the per-page scripts removed the entry that
+    // RenderFrameCreated() looked up without checking the result, so the
+    // next new frame crashed.
+    QWebEnginePage page;
+    QSignalSpy loadSpy(&page, &QWebEnginePage::loadFinished);
+
+    page.setHtml(QStringLiteral("<html><body><p>first load</p></body></html>"));
+    QTRY_COMPARE(loadSpy.size(), 1);
+
+    QWebEngineScript script;
+    script.setName(QStringLiteral("dummy"));
+    script.setSourceCode(QStringLiteral("void 0;"));
+    script.setInjectionPoint(QWebEngineScript::DocumentReady);
+    script.setWorldId(QWebEngineScript::MainWorld);
+    page.scripts().insert(script);
+    page.scripts().clear();
+    QVERIFY(page.scripts().isEmpty());
+
+    page.setHtml(QStringLiteral("<html><body><p>second load</p>"
+                                "<iframe src='about:blank'></iframe></body></html>"));
+    QTRY_COMPARE(loadSpy.size(), 2);
+    QVERIFY(loadSpy.at(1).at(0).toBool());
 }
 
 QTEST_MAIN(tst_QWebEngineScript)
