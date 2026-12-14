@@ -43,8 +43,11 @@ UserResourceControllerHost::WebContentsObserverHelper::WebContentsObserverHelper
 
 void UserResourceControllerHost::WebContentsObserverHelper::RenderFrameCreated(content::RenderFrameHost *renderFrameHost)
 {
-    auto &remote = m_controllerHost->GetUserResourceControllerRenderFrame(renderFrameHost);
+    // clearAllScripts() removes the entry, but this helper stays alive
     const auto scripts = m_controllerHost->m_perContentsScripts.constFind(web_contents());
+    if (scripts == m_controllerHost->m_perContentsScripts.constEnd())
+        return;
+    auto &remote = m_controllerHost->GetUserResourceControllerRenderFrame(renderFrameHost);
     for (const UserScript &script : *scripts)
         remote->AddScript(script.data());
 }
@@ -59,8 +62,10 @@ void UserResourceControllerHost::WebContentsObserverHelper::RenderFrameHostChang
     if (newHost) {
         auto &remote = m_controllerHost->GetUserResourceControllerRenderFrame(newHost);
         const auto scripts = m_controllerHost->m_perContentsScripts.constFind(web_contents());
-        for (const UserScript &script : *scripts)
-            remote->AddScript(script.data());
+        if (scripts != m_controllerHost->m_perContentsScripts.constEnd()) {
+            for (const UserScript &script : *scripts)
+                remote->AddScript(script.data());
+        }
     }
 }
 
