@@ -385,7 +385,6 @@ foreach(arch ${archs})
             toolkit_views=false
             pdf_use_skia=true
             use_cups=false
-            use_dawn=false
             skia_use_dawn=false
             dawn_use_built_dxc=false
             use_static_angle=true
@@ -419,6 +418,11 @@ foreach(arch ${archs})
         extend_gn_list(gnArgArg
             ARGS rtc_use_pipewire
             CONDITION QT_FEATURE_webengine_webrtc_pipewire
+        )
+        # Keep Qt's existing Skia output device. WebGPU is a separate API.
+        extend_gn_list(gnArgArg
+            ARGS use_dawn
+            CONDITION QT_FEATURE_webengine_webgpu
         )
         extend_gn_list(gnArgArg
             ARGS enable_vulkan

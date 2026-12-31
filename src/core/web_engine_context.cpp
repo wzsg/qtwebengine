@@ -727,7 +727,17 @@ WebEngineContext::WebEngineContext()
     disableFeatures.push_back(features::kBackgroundFetch.name);
     disableFeatures.push_back(features::kInstalledApp.name);
     parsedCommandLine.AppendSwitchASCII(switches::kDisableBlinkFeatures, "WebOTP");
-    disableFeatures.push_back(features::kWebGPUService.name);
+#if QT_CONFIG(webengine_webgpu)
+    // Keep upstream runtime behaviour unless explicitly requested. Do not
+    // override Chromium's adapter safety checks or software fallback policy.
+    if (qEnvironmentVariableIntValue("QTWEBENGINE_ENABLE_WEBGPU") == 1
+        && !parsedCommandLine.HasSwitch(switches::kDisableGpu)) {
+        enableFeatures.push_back(features::kWebGPUService.name);
+    } else
+#endif
+    {
+        disableFeatures.push_back(features::kWebGPUService.name);
+    }
     disableFeatures.push_back(features::kWebOTP.name);
     disableFeatures.push_back(features::kWebPayments.name);
     disableFeatures.push_back(features::kWebUsb.name);

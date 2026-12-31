@@ -171,6 +171,13 @@ qt_feature("webengine-vulkan" PRIVATE
     CONDITION QT_FEATURE_vulkan
     DISABLE MACOS
 )
+qt_feature("webengine-webgpu" PRIVATE
+    SECTION "WebEngine"
+    LABEL "Experimental WebGPU via Dawn"
+    PURPOSE "Build the Chromium Dawn backend for opt-in Linux WebGPU"
+    AUTODETECT OFF
+    CONDITION LINUX AND QT_FEATURE_webengine_vulkan
+)
 qt_feature("webengine-vaapi" PRIVATE
     SECTION "WebEngine"
     LABEL "VA-API support"
